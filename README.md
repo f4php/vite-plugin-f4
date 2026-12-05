@@ -61,6 +61,7 @@ export default defineConfig({
 | `backendUrl` | `'http://localhost:8080'` | URL of the PHP/F4 backend server |
 | `pugPaths` | `['templates/**/*.pug', 'vendor/f4php/framework/templates/**/*.pug']` | Glob patterns to scan for `vite:resource` tags |
 | `outDir` | `'./public/assets'` | Build output directory |
+| `webRoot` | `'./public'` | Directory the web server serves, for absolute URLs in CSS such as `url('/images/logo.svg')`; `false` turns this off |
 | `base` | `'./'` | Base URL for assets |
 | `host` | `'localhost'` | Dev server host |
 | `port` | `5173` | Dev server port |
@@ -242,6 +243,10 @@ Built assets are written to `outDir` with content hashes for cache busting:
 | CSS and other assets | `[name].bundle.[hash].[ext]` |
 
 A Vite manifest is generated automatically at `{outDir}/.vite/manifest.json` and is used by the F4 framework to resolve hashed asset paths at runtime.
+
+### Absolute URLs in CSS
+
+The plugin disables Vite's `publicDir`, because the build writes into the web root. An absolute URL in CSS, such as `url('/file-icons/default.svg')`, is therefore left as it is and resolved by the web server at runtime. When the URL names an existing file in `webRoot`, the plugin marks it external, so Vite builds it without the warning that it "didn't resolve at build time". A URL with no such file still gets the warning, which points at a broken reference. External URLs set in `build.rolldownOptions.external` or `build.rollupOptions.external` keep working alongside.
 
 ## Build
 
